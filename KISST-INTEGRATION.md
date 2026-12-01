@@ -5,7 +5,7 @@ third-party PRs wait for upstream review. It is never proposed upstream. Every i
 `--no-ff` merge (`Merge upstream PR #N`) or a single `backport upstream PR #N` commit, so a PR
 upstream has merged can be dropped by rebuilding the branch without it.
 
-Base: `upstream/main` at v0.6.2 (1903f17), built 2026-12-01.
+Base: `upstream/main` at v0.6.2 (1903f17), built 2026-12-01; #427 and #415 added the same day.
 
 ## Rebuild recipe
 
@@ -49,6 +49,8 @@ Resolving the conflicts:
 | #429 | Top Senders: facet values sorted by count, limit 1000 | merge |
 | #349 | Raw email sent as base64 instead of a serialized Buffer | merge |
 | #307 | `autocomplete="off"` on the search box | merge |
+| #427 | Signed and encrypted emails stored byte-exact | guard and detector only; no status columns, migration or badges |
+| #415 | Compact list view with configurable columns (the default view) | merge; search page re-composed by hand on top of #531 to #536 |
 
 ### Fork-only commits
 
@@ -83,6 +85,4 @@ These are never upstreamed.
   - #186
   - #235 (UID 10001 against host UID 1000)
   - #423
-- **Maybe later:**
-  - #427: carry only the crypto-envelope guard, without its clashing migration 0041.
-  - #415: list view; redo it on top of our search page.
+- **Partly left out:** the rest of #427 (status columns, migration 0041, which clashes with upstream's own 0041, and the badges).
