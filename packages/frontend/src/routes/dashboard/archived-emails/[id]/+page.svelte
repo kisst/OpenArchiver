@@ -89,7 +89,8 @@
 	/** Parse raw EML to extract non-inline attachments for display */
 	$effect(() => {
 		async function parseEmlAttachments() {
-			const raw = email?.raw;
+			// Widened: older API responses sent a serialized Buffer instead of base64 (upstream #349).
+			const raw = email?.raw as string | { type: 'Buffer'; data: number[] } | undefined;
 			if (!raw) return;
 
 			try {
