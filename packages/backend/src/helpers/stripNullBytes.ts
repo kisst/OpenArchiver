@@ -23,3 +23,12 @@ export const stripNullBytes = (value: string): string => value.replace(/\0/g, ''
  * column would have stored.
  */
 export const toStorableText = (value: string): string => stripNullBytes(value).toWellFormed();
+
+/**
+ * Like toStorableText, for fields that are typed as strings but can reach us as another value.
+ * mailparser returns `contentType: false` for an attachment whose Content-Type header has no
+ * media type (upstream #509 / PR #510), and `?? ''` lets `false` through. Any non-string becomes
+ * an empty string.
+ */
+export const toStorableTextOrEmpty = (value: unknown): string =>
+	typeof value === 'string' ? toStorableText(value) : '';

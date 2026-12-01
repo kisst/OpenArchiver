@@ -64,7 +64,7 @@ import { checkDeletionEnabled } from '../helpers/deletionGuard';
 import { normalizeEmailAddress } from '../helpers/emailAddress';
 import { mapWithConcurrency } from '../helpers/mapWithConcurrency';
 import { truncateToBytes } from '../helpers/truncateToBytes';
-import { stripNullBytes, toStorableText } from '../helpers/stripNullBytes';
+import { stripNullBytes, toStorableText, toStorableTextOrEmpty } from '../helpers/stripNullBytes';
 import { describeError } from '../helpers/describeError';
 import { quoteMeiliString } from '../helpers/meiliFilter';
 import { isIndexingWorkerAlive } from '../jobs/helpers/workerLiveness';
@@ -1444,13 +1444,13 @@ export class IngestionService {
 		}
 		for (const list of [email.from, email.to, email.cc, email.bcc]) {
 			for (const entry of list ?? []) {
-				entry.name = toStorableText(entry.name ?? '');
-				entry.address = toStorableText(entry.address ?? '');
+				entry.name = toStorableTextOrEmpty(entry.name);
+				entry.address = toStorableTextOrEmpty(entry.address);
 			}
 		}
 		for (const attachment of email.attachments) {
-			attachment.filename = toStorableText(attachment.filename ?? '');
-			attachment.contentType = toStorableText(attachment.contentType ?? '');
+			attachment.filename = toStorableTextOrEmpty(attachment.filename);
+			attachment.contentType = toStorableTextOrEmpty(attachment.contentType);
 		}
 	}
 
