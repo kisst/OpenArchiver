@@ -244,6 +244,7 @@
 			"exclude_to": "Ontvanger uitsluiten",
 			"mailboxes": "Mailboxen",
 			"folders_filter": "Mappen",
+			"tags_filter": "Labels",
 			"date_range": "Periode",
 			"date_from": "Van",
 			"date_to": "Tot",

@@ -244,6 +244,7 @@
 			"exclude_to": "Excluir destinatario",
 			"mailboxes": "Buzones",
 			"folders_filter": "Carpetas",
+			"tags_filter": "Etiquetas",
 			"date_range": "Intervalo de fechas",
 			"date_from": "Desde",
 			"date_to": "Hasta",

@@ -244,6 +244,7 @@
 			"exclude_to": "Escludi destinatario",
 			"mailboxes": "Caselle di posta",
 			"folders_filter": "Cartelle",
+			"tags_filter": "Etichette",
 			"date_range": "Intervallo di date",
 			"date_from": "Dal",
 			"date_to": "Al",

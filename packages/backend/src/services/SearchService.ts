@@ -485,11 +485,13 @@ export class SearchService {
 
 	/**
 	 * Facet fields suggested through Meilisearch facet search rather than a field-scoped search,
-	 * because they are filterable but deliberately not searchable: making the folder searchable
-	 * would let a keyword match the name of the folder an email sits in.
+	 * because they are filterable but deliberately not searchable: making the folder or tags
+	 * searchable would let a keyword match the name of the folder an email sits in or a label
+	 * rather than the email's content.
 	 */
 	private static readonly FACET_SEARCH_FIELDS: Record<string, string> = {
 		folders: 'path',
+		tags: 'tags',
 	};
 
 	/**
@@ -601,6 +603,7 @@ export class SearchService {
 				'path',
 				'threadId',
 				'sizeBytes',
+				'tags',
 			],
 			sortableAttributes: ['timestamp', 'from', 'subject', 'sizeBytes'],
 		});

@@ -68,6 +68,9 @@ export interface SearchFilters {
 	minSize?: number;
 	/** Inclusive upper bound on the size of the stored email, in bytes. */
 	maxSize?: number;
+	/** Tags (Gmail labels, extra JMAP mailboxes) to include, each matched against the whole tag,
+	 * ignoring case. Any listed tag may match. */
+	tags?: string[];
 }
 
 export interface SearchQuery {

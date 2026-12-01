@@ -244,6 +244,7 @@
 			"exclude_to": "Изключване на получател",
 			"mailboxes": "Пощенски кутии",
 			"folders_filter": "Папки",
+			"tags_filter": "Етикети",
 			"date_range": "Период",
 			"date_from": "От",
 			"date_to": "До",

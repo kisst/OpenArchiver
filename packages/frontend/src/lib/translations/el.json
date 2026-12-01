@@ -244,6 +244,7 @@
 			"exclude_to": "Εξαίρεση παραλήπτη",
 			"mailboxes": "Γραμματοκιβώτια",
 			"folders_filter": "Φάκελοι",
+			"tags_filter": "Ετικέτες",
 			"date_range": "Εύρος ημερομηνιών",
 			"date_from": "Από",
 			"date_to": "Έως",

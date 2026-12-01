@@ -13,7 +13,7 @@ const SEARCH_SCOPES: SearchScope[] = [
 	'from',
 	'to',
 ];
-const FACET_FIELDS = ['mailboxes', 'from', 'folders'];
+const FACET_FIELDS = ['mailboxes', 'from', 'folders', 'tags'];
 const SORT_OPTIONS: SearchSortOption[] = [
 	'relevance',
 	'date_desc',
@@ -159,6 +159,8 @@ export class SearchController {
 			}
 			if (minSize !== undefined) filters.minSize = minSize;
 			if (maxSize !== undefined) filters.maxSize = maxSize;
+			const tags = csv(req.query.tags);
+			if (tags) filters.tags = tags;
 
 			const searchIn = csv(req.query.searchIn) as SearchScope[] | undefined;
 			if (searchIn && searchIn.some((scope) => !SEARCH_SCOPES.includes(scope))) {

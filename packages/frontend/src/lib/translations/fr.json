@@ -244,6 +244,7 @@
 			"exclude_to": "Exclure le destinataire",
 			"mailboxes": "Boîtes aux lettres",
 			"folders_filter": "Dossiers",
+			"tags_filter": "Étiquettes",
 			"date_range": "Période",
 			"date_from": "Du",
 			"date_to": "Au",

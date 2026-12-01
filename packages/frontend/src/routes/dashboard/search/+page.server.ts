@@ -22,6 +22,7 @@ const FILTER_PARAMS = [
 	'bcc',
 	'minSize',
 	'maxSize',
+	'tags',
 	'sort',
 ] as const;
 

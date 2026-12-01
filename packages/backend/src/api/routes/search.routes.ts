@@ -146,6 +146,13 @@ export const createSearchRouter = (
 	 *         schema:
 	 *           type: integer
 	 *           minimum: 0
+	 *       - name: tags
+	 *         in: query
+	 *         required: false
+	 *         description: Comma-separated tags to include, such as Gmail labels or the extra mailboxes of a JMAP email, each matched against the whole tag, ignoring case. Any listed tag may match. Emails indexed before this field existed have no tags until reindexed.
+	 *         schema:
+	 *           type: string
+	 *           example: "Invoices,Travel"
 	 *       - name: sort
 	 *         in: query
 	 *         required: false
@@ -214,10 +221,10 @@ export const createSearchRouter = (
 	 *       - name: field
 	 *         in: query
 	 *         required: true
-	 *         description: The facet field to suggest values for. `folders` suggests the folders emails were archived from, matching the start of the folder name.
+	 *         description: The facet field to suggest values for. `folders` suggests the folders emails were archived from, matching the start of the folder name; `tags` suggests the tags emails carry, matching the start of the tag.
 	 *         schema:
 	 *           type: string
-	 *           enum: [mailboxes, from, folders]
+	 *           enum: [mailboxes, from, folders, tags]
 	 *       - name: query
 	 *         in: query
 	 *         required: false

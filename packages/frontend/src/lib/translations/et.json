@@ -244,6 +244,7 @@
 			"exclude_to": "Välista saaja",
 			"mailboxes": "Postkastid",
 			"folders_filter": "Kaustad",
+			"tags_filter": "Sildid",
 			"date_range": "Ajavahemik",
 			"date_from": "Alates",
 			"date_to": "Kuni",

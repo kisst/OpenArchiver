@@ -244,6 +244,7 @@
 			"exclude_to": "Empfänger ausschließen",
 			"mailboxes": "Postfächer",
 			"folders_filter": "Ordner",
+			"tags_filter": "Tags",
 			"date_range": "Zeitraum",
 			"date_from": "Von",
 			"date_to": "Bis",

@@ -244,6 +244,7 @@
 			"exclude_to": "除外する受信者",
 			"mailboxes": "メールボックス",
 			"folders_filter": "フォルダー",
+			"tags_filter": "タグ",
 			"date_range": "期間",
 			"date_from": "開始日",
 			"date_to": "終了日",

@@ -521,6 +521,7 @@ export class IndexingService {
 			path: email.path || undefined,
 			threadId: email.threadId || undefined,
 			sizeBytes: email.sizeBytes,
+			tags: Array.isArray(email.tags) ? (email.tags as string[]) : undefined,
 		};
 	}
 
@@ -716,6 +717,9 @@ export class IndexingService {
 			path: doc.path ? sanitizeText(doc.path) : undefined,
 			threadId: doc.threadId ? sanitizeText(doc.threadId) : undefined,
 			sizeBytes: typeof doc.sizeBytes === 'number' ? doc.sizeBytes : undefined,
+			tags: Array.isArray(doc.tags)
+				? doc.tags.filter((tag): tag is string => typeof tag === 'string').map(sanitizeText)
+				: undefined,
 		};
 	}
 

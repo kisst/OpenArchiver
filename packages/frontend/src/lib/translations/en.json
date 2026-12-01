@@ -244,6 +244,7 @@
 			"exclude_to": "Exclude recipient",
 			"mailboxes": "Mailboxes",
 			"folders_filter": "Folders",
+			"tags_filter": "Tags",
 			"date_range": "Date range",
 			"date_from": "From",
 			"date_to": "To",

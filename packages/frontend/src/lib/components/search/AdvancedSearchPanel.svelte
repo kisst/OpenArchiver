@@ -28,6 +28,7 @@
 	};
 	const loadMailboxSuggestions = loadFacet('mailboxes');
 	const loadFolderSuggestions = loadFacet('folders');
+	const loadTagSuggestions = loadFacet('tags');
 
 	let {
 		availableSources = null,
@@ -47,6 +48,7 @@
 		folders = $bindable([]),
 		minSizeMb = $bindable(undefined),
 		maxSizeMb = $bindable(undefined),
+		tags = $bindable([]),
 		sort = $bindable('date_desc'),
 	}: {
 		/** null = the user cannot list ingestion sources (no read:ingestion permission). */
@@ -68,6 +70,7 @@
 		/** Size bounds in megabytes; the page converts them to bytes for the API. */
 		minSizeMb?: number;
 		maxSizeMb?: number;
+		tags?: string[];
 		sort?: string;
 	} = $props();
 
@@ -98,6 +101,7 @@
 			hasAttachments !== 'any',
 			folders.length > 0,
 			typeof minSizeMb === 'number' || typeof maxSizeMb === 'number',
+			tags.length > 0,
 			sort !== 'date_desc',
 		].filter(Boolean).length
 	);
@@ -145,6 +149,7 @@
 		folders = [];
 		minSizeMb = undefined;
 		maxSizeMb = undefined;
+		tags = [];
 		sort = 'date_desc';
 	};
 
@@ -362,6 +367,16 @@
 					bind:values={folders}
 					placeholder={$t('app.search.add_value_hint')}
 					loadSuggestions={loadFolderSuggestions}
+				/>
+			</div>
+
+			<div class="space-y-1.5">
+				<Label for="filter-tags">{$t('app.search.tags_filter')}</Label>
+				<ChipInput
+					id="filter-tags"
+					bind:values={tags}
+					placeholder={$t('app.search.add_value_hint')}
+					loadSuggestions={loadTagSuggestions}
 				/>
 			</div>
 

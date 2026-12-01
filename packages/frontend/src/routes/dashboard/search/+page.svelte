@@ -70,6 +70,7 @@
 		value && /^\d+$/.test(value) ? Math.round((Number(value) / MB) * 100) / 100 : undefined;
 	let minSizeMb = $state<number | undefined>(bytesToMb(initial.minSize));
 	let maxSizeMb = $state<number | undefined>(bytesToMb(initial.maxSize));
+	let tags = $state(csvToList(initial.tags));
 	let sort = $state(initial.sort ?? 'date_desc');
 
 	/** Serializes the full search state (keywords, options, filters) into URL params. */
@@ -104,6 +105,7 @@
 		};
 		setBytes('minSize', minSizeMb);
 		setBytes('maxSize', maxSizeMb);
+		setCsv('tags', tags);
 		if (sort !== 'date_desc') params.set('sort', sort);
 		return params;
 	}
@@ -214,6 +216,7 @@
 		folders = [];
 		minSizeMb = undefined;
 		maxSizeMb = undefined;
+		tags = [];
 		sort = 'date_desc';
 		goto('/dashboard/search');
 	}
@@ -352,6 +355,7 @@
 					bind:folders
 					bind:minSizeMb
 					bind:maxSizeMb
+					bind:tags
 					bind:sort
 				/>
 				<!-- Second search trigger so users don't have to scroll back up after
