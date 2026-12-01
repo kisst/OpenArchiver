@@ -18,6 +18,7 @@
 		"test:storable-text": "node --test --test-force-exit test/storableText.test.mts",
 		"test:strip-null-bytes": "node --test test/stripNullBytes.test.mts",
 		"test:imap-failures": "node --test test/imapConnector.failures.test.mts",
+		"test:crypto-mail": "node test/crypto-mail-p0.test.mjs",
 		"test:integration:meili-sort": "node --test --test-force-exit test/search.sort.meili.test.mts",
 		"test:integration:meili-folders": "node --test --test-force-exit test/search.folders.meili.test.mts",
 		"test:integration:meili-thread": "node --test --test-force-exit test/search.thread.meili.test.mts",

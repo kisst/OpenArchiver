@@ -43,7 +43,7 @@ import type {
 	IngestionStats,
 	MailboxUser,
 } from '@open-archiver/types';
-import { stripAttachmentsFromEml } from '../helpers/emlUtils';
+import { detectCryptoEnvelope, stripAttachmentsFromEml } from '../helpers/emlUtils';
 import { MailboxRegistryService } from './MailboxRegistryService';
 import { streamToBuffer } from '../helpers/streamToBuffer';
 import { isStorageObjectExistsError } from './storage/errors';
@@ -1907,7 +1907,13 @@ export class IngestionService {
 
 			// Default mode: strip non-inline attachments from the .eml to avoid double-storing
 			// attachment data (attachments are stored separately).
-			const emlBuffer = await stripAttachmentsFromEml(rawEmlBuffer, email.receivedAt);
+			// Backported from upstream PR #427 (guard only, without its status columns): a signed or
+			// encrypted email is stored byte-exact. Stripping would remove the .p7s/.asc signature
+			// part or the smime.p7m ciphertext and leave an unverifiable or empty .eml. The cost is
+			// that such an email's attachments are also stored separately, i.e. twice.
+			const emlBuffer = detectCryptoEnvelope(rawEmlBuffer).isCryptoEnvelope
+				? rawEmlBuffer
+				: await stripAttachmentsFromEml(rawEmlBuffer, email.receivedAt);
 			const {
 				storagePath: emailStoragePath,
 				hash: emailHash,
