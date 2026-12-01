@@ -57,6 +57,10 @@ Resolving the conflicts:
 These are never upstreamed.
 
 - **Migration `kisst_0001_fork_reconcile`:** for databases that ran the old `feat/kisst-fork-bundle` image. Drop it once production has applied it and no other DB still needs it.
+- **Workflow `.github/workflows/kisst-integration-image.yml`:** every push to this branch builds
+  the image as is (linux/amd64) and pushes it to `ghcr.io/kisst/openarchiver` with the tags
+  `integration`, `integration-<short sha>` and `integration-<YYYY-MM-DD>`. It can also be run
+  by hand from the Actions tab.
 - **Integration fixups:**
   - regenerated OpenAPI spec
   - sort test expects `sizeBytes`

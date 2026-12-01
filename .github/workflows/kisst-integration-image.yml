@@ -1,0 +1,65 @@
+# Fork-only: publishes the kisst/integration build to GHCR. Never proposed upstream.
+name: kisst-integration-image
+
+on:
+    push:
+        branches:
+            - kisst/integration
+        paths-ignore:
+            - '**.md'
+            - 'docs/**'
+    workflow_dispatch:
+
+concurrency:
+    group: kisst-integration-image
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+    packages: write
+
+jobs:
+    image:
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Login to GHCR
+              uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Set up Docker Buildx
+              uses: docker/setup-buildx-action@v3
+
+            # GHCR image names must be lowercase; the repo is kisst/OpenArchiver.
+            - name: Image name
+              id: name
+              run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+            - name: Tags and labels
+              id: meta
+              uses: docker/metadata-action@v5
+              with:
+                  images: ${{ steps.name.outputs.image }}
+                  tags: |
+                      type=raw,value=integration
+                      type=sha,prefix=integration-
+                      type=raw,value=integration-{{date 'YYYY-MM-DD'}}
+
+            - name: Build and push
+              uses: docker/build-push-action@v6
+              with:
+                  context: .
+                  file: ./apps/open-archiver/Dockerfile
+                  platforms: linux/amd64
+                  pull: true
+                  push: true
+                  tags: ${{ steps.meta.outputs.tags }}
+                  labels: ${{ steps.meta.outputs.labels }}
+                  cache-from: type=gha
+                  cache-to: type=gha,mode=max
