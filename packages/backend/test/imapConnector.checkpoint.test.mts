@@ -127,8 +127,9 @@ describe('ImapConnector checkpoint', () => {
 
 	test('a body fetch failure holds the checkpoint at the last message before it', async () => {
 		// Before the fix the checkpoint was the highest envelope seen (9), so 7 and 9 were lost.
+		// The failed message is skipped (#512) and the folder continues, but the checkpoint stays.
 		const c = connectorWith({ INBOX: { uids: [3, 5, 7, 9], failBody: new Set([7]) } });
-		assert.deepEqual(await drain(c), ['m3', 'm5']);
+		assert.deepEqual(await drain(c), ['m3', 'm5', 'm9']);
 		assert.equal(checkpoint(c, 'INBOX'), 5);
 	});
 
@@ -142,7 +143,7 @@ describe('ImapConnector checkpoint', () => {
 		assert.equal(checkpoint(c, 'Archive'), 6);
 		const failures = c.getFetchFailures();
 		assert.equal(failures.count, 1);
-		assert.match(failures.samples[0], /Folder INBOX: Socket timeout/);
+		assert.match(failures.samples[0], /INBOX UID 2: Socket timeout/);
 	});
 
 	test('a folder that fails to open keeps its previous checkpoint', async () => {
@@ -170,7 +171,7 @@ describe('ImapConnector checkpoint', () => {
 		const c = connectorWith({
 			INBOX: { uids: [1, 2, 3, 4], reverseEnvelopes: true, failBody: new Set([3]) },
 		});
-		assert.deepEqual(await drain(c), ['m1', 'm2']);
+		assert.deepEqual(await drain(c), ['m1', 'm2', 'm4']);
 		assert.equal(checkpoint(c, 'INBOX'), 2);
 	});
 
@@ -178,7 +179,9 @@ describe('ImapConnector checkpoint', () => {
 		const uids = Array.from({ length: 600 }, (_, i) => i + 1);
 		const c = connectorWith({ INBOX: { uids, failBody: new Set([400]) } });
 		const yielded = await drain(c);
-		assert.equal(yielded.length, 399);
+		// Every other message is still archived, but the checkpoint never passes the gap,
+		// even from a later batch.
+		assert.equal(yielded.length, 599);
 		assert.equal(checkpoint(c, 'INBOX'), 399);
 	});
 

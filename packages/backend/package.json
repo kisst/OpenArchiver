@@ -16,6 +16,8 @@
 		"test:integration:tika": "node --test test/textExtractor.tika.test.mts",
 		"test:imap-checkpoint": "node --test test/imapConnector.checkpoint.test.mts",
 		"test:storable-text": "node --test --test-force-exit test/storableText.test.mts",
+		"test:strip-null-bytes": "node --test test/stripNullBytes.test.mts",
+		"test:imap-failures": "node --test test/imapConnector.failures.test.mts",
 		"test:integration:meili-sort": "node --test --test-force-exit test/search.sort.meili.test.mts",
 		"test:integration:meili-folders": "node --test --test-force-exit test/search.folders.meili.test.mts",
 		"test:integration:meili-thread": "node --test --test-force-exit test/search.thread.meili.test.mts",

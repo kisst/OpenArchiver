@@ -349,6 +349,9 @@ export class ImapConnector implements IEmailConnector {
 							'Mailbox scan'
 						);
 
+						// Set once a message in this folder is skipped after failing. The watermark below is
+						// per batch, so without this a later batch would carry the checkpoint past the gap.
+						let checkpointBlocked = false;
 						for (let i = 0; i < uids.length; i += BATCH_SIZE) {
 							const batch = uids.slice(i, i + BATCH_SIZE);
 
@@ -363,6 +366,7 @@ export class ImapConnector implements IEmailConnector {
 							const settled = new Set<number>();
 							let watermark = 0;
 							const advanceCheckpoint = () => {
+								if (checkpointBlocked) return;
 								while (watermark < batch.length && settled.has(batch[watermark])) {
 									this.newMaxUids[mailboxPath] = batch[watermark];
 									watermark++;
@@ -451,6 +455,14 @@ export class ImapConnector implements IEmailConnector {
 									'Fetching full source for message'
 								);
 
+								// Ported from upstream PR #512: a message that still fails after retries is
+								// skipped instead of ending the folder, so one unparseable message cannot
+								// block every later one on every cycle. It is never settled, so the
+								// checkpoint stops just below it, and the recorded failure makes the job
+								// discard this run's sync state; the next cycle re-attempts it.
+								let fetched: EmailObject | undefined;
+								let fetchedNoSource = false;
+								let failure: unknown;
 								try {
 									const fullMsg = await this.withRetry(
 										async () =>
@@ -469,11 +481,22 @@ export class ImapConnector implements IEmailConnector {
 									);
 
 									if (fullMsg && fullMsg.envelope && fullMsg.source) {
+										fetched = await this.parseMessage(fullMsg, mailboxPath);
+									} else {
+										fetchedNoSource = true;
+									}
+								} catch (err: any) {
+									failure = err === undefined ? new Error('undefined error') : err;
+								}
+
+								if (failure === undefined) {
+									this.failures.succeeded();
+									if (fetched) {
 										// Execution resumes after this yield only once the job has taken
 										// the email. If archiving it then fails, the job discards this
 										// run's sync state, so marking it settled here cannot skip it.
-										yield await this.parseMessage(fullMsg, mailboxPath);
-									} else {
+										yield fetched;
+									} else if (fetchedNoSource) {
 										logger.warn(
 											{ mailboxPath, uid },
 											'Message had no source when fetched; it was probably deleted'
@@ -481,13 +504,17 @@ export class ImapConnector implements IEmailConnector {
 									}
 									settled.add(uid);
 									advanceCheckpoint();
-								} catch (err: any) {
-									logger.error(
-										{ err, mailboxPath, uid },
-										'Failed to fetch or parse message'
-									);
-									throw err;
+									continue;
 								}
+								if (isCredentialRejected(failure)) {
+									throw failure;
+								}
+								logger.error(
+									{ err: failure, mailboxPath, uid },
+									'Giving up on message after retries, skipping it and continuing with the mailbox.'
+								);
+								checkpointBlocked = true;
+								this.failures.record(`${mailboxPath} UID ${uid}`, failure);
 							}
 
 							logger.debug(
