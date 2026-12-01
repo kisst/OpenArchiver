@@ -519,6 +519,7 @@ export class IndexingService {
 			ingestionSourceId: email.ingestionSourceId,
 			hasAttachments: !!email.hasAttachments,
 			path: email.path || undefined,
+			threadId: email.threadId || undefined,
 		};
 	}
 
@@ -712,6 +713,7 @@ export class IndexingService {
 			ingestionSourceId: doc.ingestionSourceId || 'unknown',
 			hasAttachments: doc.hasAttachments ?? (doc.attachments?.length ?? 0) > 0,
 			path: doc.path ? sanitizeText(doc.path) : undefined,
+			threadId: doc.threadId ? sanitizeText(doc.threadId) : undefined,
 		};
 	}
 

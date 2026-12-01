@@ -597,6 +597,7 @@ export class SearchService {
 				'userEmailDomain',
 				'userEmailLocalPart',
 				'path',
+				'threadId',
 			],
 			sortableAttributes: ['timestamp', 'from', 'subject'],
 		});

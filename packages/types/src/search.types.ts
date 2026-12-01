@@ -55,6 +55,8 @@ export interface SearchFilters {
 	hasAttachments?: boolean;
 	/** Folders the email was archived from, each matched against the whole name, ignoring case. */
 	folders?: string[];
+	/** Only emails in this conversation thread (the `threadId` of an archived email). */
+	threadId?: string;
 }
 
 export interface SearchQuery {

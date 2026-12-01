@@ -173,6 +173,9 @@ export function buildEmailSearchFilter(filters: SearchFilters): string | undefin
 	if (filters.folders?.length) {
 		clauses.push(inClause('path', filters.folders));
 	}
+	if (filters.threadId) {
+		clauses.push(inClause('threadId', [filters.threadId]));
+	}
 
 	return clauses.length > 0 ? clauses.join(' AND ') : undefined;
 }

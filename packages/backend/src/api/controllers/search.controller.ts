@@ -124,6 +124,9 @@ export class SearchController {
 
 			const folders = csv(req.query.folders);
 			if (folders) filters.folders = folders;
+			const threadId =
+				typeof req.query.threadId === 'string' ? req.query.threadId.trim() : undefined;
+			if (threadId) filters.threadId = threadId;
 
 			const searchIn = csv(req.query.searchIn) as SearchScope[] | undefined;
 			if (searchIn && searchIn.some((scope) => !SEARCH_SCOPES.includes(scope))) {

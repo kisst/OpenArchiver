@@ -102,6 +102,9 @@ export interface EmailDocument {
 	/** The folder the email was archived from. Optional: documents indexed before this field
 	 * existed lack it until a reindex, and file imports may have none. */
 	path?: string;
+	/** The conversation thread the email belongs to. Optional: documents indexed before this field
+	 * existed lack it until a reindex, and an email may have none. */
+	threadId?: string;
 	/** Lower-cased halves of the sender address, for the `*@domain` and `name@*` filters. Optional:
 	 * documents indexed before these fields existed lack them until a full rebuild. */
 	fromDomain?: string;
