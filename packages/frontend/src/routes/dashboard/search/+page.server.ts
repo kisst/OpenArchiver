@@ -18,6 +18,8 @@ const FILTER_PARAMS = [
 	'searchIn',
 	'hasAttachments',
 	'folders',
+	'cc',
+	'bcc',
 	'sort',
 ] as const;
 
