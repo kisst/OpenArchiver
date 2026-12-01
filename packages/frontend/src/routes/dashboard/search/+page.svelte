@@ -10,6 +10,8 @@
 		CardTitle,
 		CardDescription,
 	} from '$lib/components/ui/card';
+	import * as Table from '$lib/components/ui/table';
+	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { Skeleton } from '$lib/components/ui/skeleton';
@@ -40,6 +42,40 @@
 	let matchingStrategy: MatchingStrategy = $state(
 		(data.matchingStrategy as MatchingStrategy) || 'last'
 	);
+
+	// --- Result view (upstream PR #415): compact list or detailed cards ---
+	type ViewMode = 'detailed' | 'list';
+	let viewMode: ViewMode = $state('list');
+
+	type ListColumn = 'subject' | 'from' | 'to' | 'cc' | 'date' | 'mailbox';
+	const listColumnStorageKey = 'openarchiver:search:list-columns';
+	const listColumnLabels: Record<ListColumn, () => string> = {
+		subject: () => $t('app.archived_emails_page.subject'),
+		from: () => $t('app.search.from'),
+		to: () => $t('app.search.to'),
+		cc: () => $t('app.search.cc'),
+		date: () => $t('app.archived_emails_page.date'),
+		mailbox: () => $t('app.search.mailbox'),
+	};
+	let visibleColumns: Record<ListColumn, boolean> = $state({
+		subject: true,
+		from: true,
+		to: true,
+		cc: false,
+		date: true,
+		mailbox: false,
+	});
+
+	function toggleColumn(column: ListColumn, value: boolean) {
+		const visibleCount = Object.values(visibleColumns).filter(Boolean).length;
+		if (!value && visibleCount <= 1) return;
+		visibleColumns[column] = value;
+		try {
+			localStorage.setItem(listColumnStorageKey, JSON.stringify(visibleColumns));
+		} catch {
+			// Storage can be unavailable (private mode); the choice then lasts for the page only.
+		}
+	}
 
 	// --- Advanced filter state, hydrated from the URL-derived load data ---
 	const initial = data.filterParams ?? {};
@@ -129,6 +165,14 @@
 
 	onMount(() => {
 		isMounted = true;
+
+		try {
+			const stored = localStorage.getItem(listColumnStorageKey);
+			if (stored) visibleColumns = { ...visibleColumns, ...JSON.parse(stored) };
+		} catch {
+			// Ignore unavailable storage or malformed stored preferences and keep the defaults.
+		}
+
 		savedStrategy = readStrategyPreference();
 
 		// An explicit ?matchingStrategy= in the URL always wins — a shared or
@@ -377,171 +421,312 @@
 
 				{#if searchResult}
 					{#if searchResult.total > 0}
-						<p class="text-muted-foreground mb-4">
-							{$t('app.search.found_results_in', {
-								total: searchResult.total,
-								seconds: searchResult.processingTimeMs / 1000,
-							} as any)}
-						</p>
+						<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+							<p class="text-muted-foreground">
+								{$t('app.search.found_results_in', {
+									total: searchResult.total,
+									seconds: searchResult.processingTimeMs / 1000,
+								} as any)}
+							</p>
 
-						<div class="grid gap-4">
-							{#each searchResult.hits as hit}
-								{@const _formatted = hit._formatted || {}}
-								<a href="/dashboard/archived-emails/{hit.id}" class="block">
-									<Card>
-										<CardHeader>
-											<CardTitle>
-												{#if !isMounted}
-													<Skeleton class="h-6 w-3/4" />
-												{:else}
-													<div
-														use:shadowRender={_formatted.subject ||
-															hit.subject}
-													></div>
-												{/if}
-											</CardTitle>
-											<CardDescription
-												class="divide-forground flex flex-wrap items-center space-x-2 divide-x"
-											>
-												<span class="pr-2">
-													<span>{$t('app.search.from')}:</span>
-													{#if !isMounted}
-														<span
-															class="bg-accent h-4 w-40 animate-pulse rounded-md"
-														></span>
-													{:else}
-														<span
-															class="inline-block"
-															use:shadowRender={_formatted.fromName ||
-																hit.fromName ||
-																_formatted.from ||
-																hit.from}
-														></span>
-													{/if}
-												</span>
-												<span class="pr-2">
-													<span>{$t('app.search.to')}:</span>
-													{#if !isMounted}
-														<span
-															class="bg-accent h-4 w-40 animate-pulse rounded-md"
-														></span>
-													{:else}
-														<span
-															class="inline-block"
-															use:shadowRender={_formatted.to?.join(
-																', '
-															) || hit.to.join(', ')}
-														></span>
-													{/if}
-												</span>
-												<span class="pr-2">
-													<span>{$t('app.search.mailbox')}:</span>
-													{#if !isMounted}
-														<span
-															class="bg-accent h-4 w-40 animate-pulse rounded-md"
-														></span>
-													{:else}
-														<span class="inline-block"
-															>{hit.userEmail}</span
-														>
-													{/if}
-												</span>
-												<span>
-													{#if !isMounted}
-														<span
-															class="bg-accent h-4 w-40 animate-pulse rounded-md"
-														></span>
-													{:else}
-														<span class="inline-block">
-															{new Date(
-																hit.timestamp
-															).toLocaleString()}
-														</span>
-													{/if}
-												</span>
-											</CardDescription>
-										</CardHeader>
-										<CardContent class="space-y-2">
-											<!-- Body matches -->
-											{#if _formatted.body}
-												{#each getHighlightedSnippets(_formatted.body) as snippet}
-													<div
-														class="space-y-2 rounded-md bg-slate-100 p-2 dark:bg-slate-800"
+							{#if searchResult.hits.length > 0}
+								<div class="flex items-center gap-2">
+									<span class="text-muted-foreground text-xs font-medium"
+										>{$t('app.search.view_label')}:</span
+									>
+									<div class="flex gap-1">
+										<Button
+											variant={viewMode === 'detailed'
+												? 'default'
+												: 'outline'}
+											size="sm"
+											class="cursor-pointer"
+											onclick={() => (viewMode = 'detailed')}
+										>
+											{$t('app.search.view_detailed')}
+										</Button>
+										<Button
+											variant={viewMode === 'list' ? 'default' : 'outline'}
+											size="sm"
+											class="cursor-pointer"
+											onclick={() => (viewMode = 'list')}
+										>
+											{$t('app.search.view_list')}
+										</Button>
+									</div>
+
+									{#if viewMode === 'list'}
+										<DropdownMenu.Root>
+											<DropdownMenu.Trigger>
+												{#snippet child({ props })}
+													<Button
+														{...props}
+														variant="outline"
+														size="sm"
+														class="cursor-pointer"
 													>
-														<p class="text-sm text-gray-500">
-															{$t('app.search.in_email_body')}:
-														</p>
-														{#if !isMounted}
-															<Skeleton
-																class="my-2 h-5 w-full bg-gray-200"
-															/>
-														{:else}
-															<p
-																class="font-mono text-sm"
-																use:shadowRender={snippet}
-															></p>
-														{/if}
-													</div>
+														{$t('app.search.columns_label')}
+													</Button>
+												{/snippet}
+											</DropdownMenu.Trigger>
+											<DropdownMenu.Content align="end">
+												{#each Object.keys(visibleColumns) as ListColumn[] as column}
+													<DropdownMenu.CheckboxItem
+														checked={visibleColumns[column]}
+														onCheckedChange={(value) =>
+															toggleColumn(column, value)}
+													>
+														{listColumnLabels[column]()}
+													</DropdownMenu.CheckboxItem>
 												{/each}
-											{/if}
+											</DropdownMenu.Content>
+										</DropdownMenu.Root>
+									{/if}
+								</div>
+							{/if}
+						</div>
 
-											<!-- Attachment matches: show the (highlighted) file name whenever the
-							     attachment's name OR its content matched, plus any content snippets. -->
-											{#if _formatted.attachments}
-												{#each _formatted.attachments as attachment, i (i)}
-													{@const filenameHtml =
-														attachment?.filename ?? ''}
-													{@const nameHit = filenameHtml.includes('<em>')}
-													{@const contentSnippets = attachment?.content
-														? getHighlightedSnippets(attachment.content)
-														: []}
-													{#if attachment && (nameHit || contentSnippets.length > 0)}
+						{#if viewMode === 'list'}
+							<div class="rounded-md border">
+								<Table.Root>
+									<Table.Header>
+										<Table.Row>
+											{#each Object.keys(visibleColumns) as ListColumn[] as column}
+												{#if visibleColumns[column]}
+													<Table.Head
+														>{listColumnLabels[column]()}</Table.Head
+													>
+												{/if}
+											{/each}
+										</Table.Row>
+									</Table.Header>
+									<Table.Body class="text-sm">
+										{#each searchResult.hits as hit}
+											<Table.Row
+												class="hover:bg-muted/50 cursor-pointer"
+												onclick={() =>
+													goto(`/dashboard/archived-emails/${hit.id}`)}
+											>
+												{#if visibleColumns.subject}
+													<Table.Cell>
+														<div class="max-w-100 truncate">
+															<a
+																class="link"
+																href={`/dashboard/archived-emails/${hit.id}`}
+															>
+																{hit.subject ||
+																	$t('app.archive.no_subject')}
+															</a>
+														</div>
+													</Table.Cell>
+												{/if}
+												{#if visibleColumns.from}
+													<Table.Cell>
+														<div
+															class="max-w-60 truncate"
+															title={hit.from}
+														>
+															{hit.fromName || hit.from}
+														</div>
+													</Table.Cell>
+												{/if}
+												{#if visibleColumns.to}
+													<Table.Cell>
+														<div class="max-w-60 truncate">
+															{(hit.to ?? [])
+																.filter(Boolean)
+																.join(', ')}
+														</div>
+													</Table.Cell>
+												{/if}
+												{#if visibleColumns.cc}
+													<Table.Cell>
+														<div class="max-w-60 truncate">
+															{(hit.cc ?? [])
+																.filter(Boolean)
+																.join(', ')}
+														</div>
+													</Table.Cell>
+												{/if}
+												{#if visibleColumns.date}
+													<Table.Cell class="whitespace-nowrap"
+														>{new Date(
+															hit.timestamp
+														).toLocaleString()}</Table.Cell
+													>
+												{/if}
+												{#if visibleColumns.mailbox}
+													<Table.Cell>{hit.userEmail}</Table.Cell>
+												{/if}
+											</Table.Row>
+										{/each}
+									</Table.Body>
+								</Table.Root>
+							</div>
+						{:else}
+							<div class="grid gap-4">
+								{#each searchResult.hits as hit}
+									{@const _formatted = hit._formatted || {}}
+									<a href="/dashboard/archived-emails/{hit.id}" class="block">
+										<Card>
+											<CardHeader>
+												<CardTitle>
+													{#if !isMounted}
+														<Skeleton class="h-6 w-3/4" />
+													{:else}
+														<div
+															use:shadowRender={_formatted.subject ||
+																hit.subject}
+														></div>
+													{/if}
+												</CardTitle>
+												<CardDescription
+													class="divide-forground flex flex-wrap items-center space-x-2 divide-x"
+												>
+													<span class="pr-2">
+														<span>{$t('app.search.from')}:</span>
+														{#if !isMounted}
+															<span
+																class="bg-accent h-4 w-40 animate-pulse rounded-md"
+															></span>
+														{:else}
+															<span
+																class="inline-block"
+																use:shadowRender={_formatted.fromName ||
+																	hit.fromName ||
+																	_formatted.from ||
+																	hit.from}
+															></span>
+														{/if}
+													</span>
+													<span class="pr-2">
+														<span>{$t('app.search.to')}:</span>
+														{#if !isMounted}
+															<span
+																class="bg-accent h-4 w-40 animate-pulse rounded-md"
+															></span>
+														{:else}
+															<span
+																class="inline-block"
+																use:shadowRender={_formatted.to?.join(
+																	', '
+																) || hit.to.join(', ')}
+															></span>
+														{/if}
+													</span>
+													<span class="pr-2">
+														<span>{$t('app.search.mailbox')}:</span>
+														{#if !isMounted}
+															<span
+																class="bg-accent h-4 w-40 animate-pulse rounded-md"
+															></span>
+														{:else}
+															<span class="inline-block"
+																>{hit.userEmail}</span
+															>
+														{/if}
+													</span>
+													<span>
+														{#if !isMounted}
+															<span
+																class="bg-accent h-4 w-40 animate-pulse rounded-md"
+															></span>
+														{:else}
+															<span class="inline-block">
+																{new Date(
+																	hit.timestamp
+																).toLocaleString()}
+															</span>
+														{/if}
+													</span>
+												</CardDescription>
+											</CardHeader>
+											<CardContent class="space-y-2">
+												<!-- Body matches -->
+												{#if _formatted.body}
+													{#each getHighlightedSnippets(_formatted.body) as snippet}
 														<div
 															class="space-y-2 rounded-md bg-slate-100 p-2 dark:bg-slate-800"
 														>
-															<p
-																class="flex flex-wrap items-center gap-1 text-sm text-gray-500"
-															>
-																<Paperclip
-																	class="size-3.5 shrink-0"
-																/>
-																<span
-																	>{$t(
-																		'app.search.in_attachment_label'
-																	)}:</span
-																>
-																{#if !isMounted}
-																	<Skeleton
-																		class="h-4 w-40 bg-gray-200"
-																	/>
-																{:else}
-																	<span
-																		class="text-foreground break-all font-medium"
-																		use:shadowRender={filenameHtml}
-																	></span>
-																{/if}
+															<p class="text-sm text-gray-500">
+																{$t('app.search.in_email_body')}:
 															</p>
-															{#each contentSnippets as snippet}
-																{#if !isMounted}
-																	<Skeleton
-																		class="my-2 h-5 w-full bg-gray-200"
-																	/>
-																{:else}
-																	<p
-																		class="font-mono text-sm"
-																		use:shadowRender={snippet}
-																	></p>
-																{/if}
-															{/each}
+															{#if !isMounted}
+																<Skeleton
+																	class="my-2 h-5 w-full bg-gray-200"
+																/>
+															{:else}
+																<p
+																	class="font-mono text-sm"
+																	use:shadowRender={snippet}
+																></p>
+															{/if}
 														</div>
-													{/if}
-												{/each}
-											{/if}
-										</CardContent>
-									</Card>
-								</a>
-							{/each}
-						</div>
+													{/each}
+												{/if}
+
+												<!-- Attachment matches: show the (highlighted) file name whenever the
+							     attachment's name OR its content matched, plus any content snippets. -->
+												{#if _formatted.attachments}
+													{#each _formatted.attachments as attachment, i (i)}
+														{@const filenameHtml =
+															attachment?.filename ?? ''}
+														{@const nameHit =
+															filenameHtml.includes('<em>')}
+														{@const contentSnippets =
+															attachment?.content
+																? getHighlightedSnippets(
+																		attachment.content
+																	)
+																: []}
+														{#if attachment && (nameHit || contentSnippets.length > 0)}
+															<div
+																class="space-y-2 rounded-md bg-slate-100 p-2 dark:bg-slate-800"
+															>
+																<p
+																	class="flex flex-wrap items-center gap-1 text-sm text-gray-500"
+																>
+																	<Paperclip
+																		class="size-3.5 shrink-0"
+																	/>
+																	<span
+																		>{$t(
+																			'app.search.in_attachment_label'
+																		)}:</span
+																	>
+																	{#if !isMounted}
+																		<Skeleton
+																			class="h-4 w-40 bg-gray-200"
+																		/>
+																	{:else}
+																		<span
+																			class="text-foreground font-medium break-all"
+																			use:shadowRender={filenameHtml}
+																		></span>
+																	{/if}
+																</p>
+																{#each contentSnippets as snippet}
+																	{#if !isMounted}
+																		<Skeleton
+																			class="my-2 h-5 w-full bg-gray-200"
+																		/>
+																	{:else}
+																		<p
+																			class="font-mono text-sm"
+																			use:shadowRender={snippet}
+																		></p>
+																	{/if}
+																{/each}
+															</div>
+														{/if}
+													{/each}
+												{/if}
+											</CardContent>
+										</Card>
+									</a>
+								{/each}
+							</div>
+						{/if}
 
 						{#if searchResult.total > searchResult.limit}
 							<div class="mt-8">
