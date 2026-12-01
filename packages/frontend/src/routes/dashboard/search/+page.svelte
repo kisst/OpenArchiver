@@ -61,6 +61,7 @@
 	let dateTo = $state(initial.dateTo ?? '');
 	let searchIn = $state(csvToList(initial.searchIn));
 	let hasAttachments = $state(initial.hasAttachments ?? 'any');
+	let folders = $state(csvToList(initial.folders));
 	let sort = $state(initial.sort ?? 'date_desc');
 
 	/** Serializes the full search state (keywords, options, filters) into URL params. */
@@ -85,6 +86,7 @@
 		if (hasAttachments === 'true' || hasAttachments === 'false') {
 			params.set('hasAttachments', hasAttachments);
 		}
+		setCsv('folders', folders);
 		if (sort !== 'date_desc') params.set('sort', sort);
 		return params;
 	}
@@ -190,6 +192,7 @@
 		dateTo = '';
 		searchIn = [];
 		hasAttachments = 'any';
+		folders = [];
 		sort = 'date_desc';
 		goto('/dashboard/search');
 	}
@@ -323,6 +326,7 @@
 					bind:dateTo
 					bind:searchIn
 					bind:hasAttachments
+					bind:folders
 					bind:sort
 				/>
 				<!-- Second search trigger so users don't have to scroll back up after

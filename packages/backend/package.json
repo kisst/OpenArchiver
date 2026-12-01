@@ -17,6 +17,7 @@
 		"test:imap-checkpoint": "node --test test/imapConnector.checkpoint.test.mts",
 		"test:storable-text": "node --test --test-force-exit test/storableText.test.mts",
 		"test:integration:meili-sort": "node --test --test-force-exit test/search.sort.meili.test.mts",
+		"test:integration:meili-folders": "node --test --test-force-exit test/search.folders.meili.test.mts",
 		"start:ingestion-worker": "node dist/workers/ingestion.worker.js",
 		"start:indexing-worker": "node dist/workers/indexing.worker.js",
 		"start:sync-scheduler": "node dist/jobs/schedulers/sync-scheduler.js",
