@@ -105,6 +105,9 @@ export interface EmailDocument {
 	/** The conversation thread the email belongs to. Optional: documents indexed before this field
 	 * existed lack it until a reindex, and an email may have none. */
 	threadId?: string;
+	/** Size of the stored email in bytes. Optional: documents indexed before this field existed
+	 * lack it until a reindex. */
+	sizeBytes?: number;
 	/** Lower-cased halves of the sender address, for the `*@domain` and `name@*` filters. Optional:
 	 * documents indexed before these fields existed lack them until a full rebuild. */
 	fromDomain?: string;

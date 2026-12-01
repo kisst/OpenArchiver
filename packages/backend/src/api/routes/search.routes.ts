@@ -116,6 +116,8 @@ export const createSearchRouter = (
 	 *         in: query
 	 *         required: false
 	 *         description: Only emails in this conversation thread, given as the `threadId` of an archived email. Combine with an empty `keywords` and `sort=date_asc` to list a thread in order. Emails indexed before this field existed have no thread until reindexed.
+	 *         schema:
+	 *           type: string
 	 *       - name: cc
 	 *         in: query
 	 *         required: false
@@ -129,13 +131,28 @@ export const createSearchRouter = (
 	 *         description: Comma-separated addresses that must appear in Bcc. Only Bcc is checked. Exact addresses only; `*` is rejected.
 	 *         schema:
 	 *           type: string
+	 *       - name: minSize
+	 *         in: query
+	 *         required: false
+	 *         description: Only emails whose stored size is at least this many bytes. Emails indexed before this field existed have no size until reindexed and are left out by either size bound.
+	 *         schema:
+	 *           type: integer
+	 *           minimum: 0
+	 *           example: 10485760
+	 *       - name: maxSize
+	 *         in: query
+	 *         required: false
+	 *         description: Only emails whose stored size is at most this many bytes.
+	 *         schema:
+	 *           type: integer
+	 *           minimum: 0
 	 *       - name: sort
 	 *         in: query
 	 *         required: false
-	 *         description: Result ordering. `date_desc` (default) and `date_asc` sort by sent date; `relevance` uses Meilisearch ranking; `sender_asc`/`sender_desc` sort by the sender's address and `subject_asc`/`subject_desc` by subject, newest first within equal values.
+	 *         description: Result ordering. `date_desc` (default) and `date_asc` sort by sent date; `relevance` uses Meilisearch ranking; `sender_asc`/`sender_desc` sort by the sender's address and `subject_asc`/`subject_desc` by subject, newest first within equal values; `size_desc` and `size_asc` sort by the size of the stored email, newest first among equal sizes.
 	 *         schema:
 	 *           type: string
-	 *           enum: [relevance, date_desc, date_asc, sender_asc, sender_desc, subject_asc, subject_desc]
+	 *           enum: [relevance, date_desc, date_asc, sender_asc, sender_desc, subject_asc, subject_desc, size_desc, size_asc]
 	 *           default: date_desc
 	 *       - name: page
 	 *         in: query

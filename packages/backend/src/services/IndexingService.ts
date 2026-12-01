@@ -520,6 +520,7 @@ export class IndexingService {
 			hasAttachments: !!email.hasAttachments,
 			path: email.path || undefined,
 			threadId: email.threadId || undefined,
+			sizeBytes: email.sizeBytes,
 		};
 	}
 
@@ -714,6 +715,7 @@ export class IndexingService {
 			hasAttachments: doc.hasAttachments ?? (doc.attachments?.length ?? 0) > 0,
 			path: doc.path ? sanitizeText(doc.path) : undefined,
 			threadId: doc.threadId ? sanitizeText(doc.threadId) : undefined,
+			sizeBytes: typeof doc.sizeBytes === 'number' ? doc.sizeBytes : undefined,
 		};
 	}
 

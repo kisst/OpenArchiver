@@ -64,6 +64,12 @@
 	let searchIn = $state(csvToList(initial.searchIn));
 	let hasAttachments = $state(initial.hasAttachments ?? 'any');
 	let folders = $state(csvToList(initial.folders));
+	// The API takes bytes; the panel shows megabytes.
+	const MB = 1024 * 1024;
+	const bytesToMb = (value?: string) =>
+		value && /^\d+$/.test(value) ? Math.round((Number(value) / MB) * 100) / 100 : undefined;
+	let minSizeMb = $state<number | undefined>(bytesToMb(initial.minSize));
+	let maxSizeMb = $state<number | undefined>(bytesToMb(initial.maxSize));
 	let sort = $state(initial.sort ?? 'date_desc');
 
 	/** Serializes the full search state (keywords, options, filters) into URL params. */
@@ -91,6 +97,13 @@
 			params.set('hasAttachments', hasAttachments);
 		}
 		setCsv('folders', folders);
+		const setBytes = (key: string, mb: number | undefined | null) => {
+			if (typeof mb === 'number' && Number.isFinite(mb) && mb >= 0) {
+				params.set(key, String(Math.round(mb * MB)));
+			}
+		};
+		setBytes('minSize', minSizeMb);
+		setBytes('maxSize', maxSizeMb);
 		if (sort !== 'date_desc') params.set('sort', sort);
 		return params;
 	}
@@ -199,6 +212,8 @@
 		searchIn = [];
 		hasAttachments = 'any';
 		folders = [];
+		minSizeMb = undefined;
+		maxSizeMb = undefined;
 		sort = 'date_desc';
 		goto('/dashboard/search');
 	}
@@ -335,6 +350,8 @@
 					bind:searchIn
 					bind:hasAttachments
 					bind:folders
+					bind:minSizeMb
+					bind:maxSizeMb
 					bind:sort
 				/>
 				<!-- Second search trigger so users don't have to scroll back up after

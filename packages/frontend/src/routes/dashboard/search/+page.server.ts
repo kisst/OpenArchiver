@@ -20,6 +20,8 @@ const FILTER_PARAMS = [
 	'folders',
 	'cc',
 	'bcc',
+	'minSize',
+	'maxSize',
 	'sort',
 ] as const;
 

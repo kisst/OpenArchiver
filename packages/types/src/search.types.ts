@@ -14,7 +14,8 @@ export type SearchScope =
 /**
  * Result ordering. `relevance` uses Meilisearch ranking; the date options sort by sentAt; the
  * sender options sort by the sender's address and the subject options by subject, newest first
- * within equal values.
+ * within equal values; the size options by the size of the stored email, newest first within
+ * equal sizes.
  */
 export type SearchSortOption =
 	| 'relevance'
@@ -23,7 +24,9 @@ export type SearchSortOption =
 	| 'sender_asc'
 	| 'sender_desc'
 	| 'subject_asc'
-	| 'subject_desc';
+	| 'subject_desc'
+	| 'size_desc'
+	| 'size_asc';
 
 /**
  * Structured advanced-search filters. List fields are OR within the field
@@ -61,6 +64,10 @@ export interface SearchFilters {
 	cc?: string[];
 	/** Bcc addresses to include, matched exactly. Unlike `to`, only the bcc field is checked. */
 	bcc?: string[];
+	/** Inclusive lower bound on the size of the stored email, in bytes. */
+	minSize?: number;
+	/** Inclusive upper bound on the size of the stored email, in bytes. */
+	maxSize?: number;
 }
 
 export interface SearchQuery {

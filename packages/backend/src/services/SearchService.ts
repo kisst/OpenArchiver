@@ -286,8 +286,8 @@ export class SearchService {
 
 	/**
 	 * Meilisearch sort rules for each sort option; undefined leaves ranking to relevance. The
-	 * sender and subject orders fall back to newest-first, so a sender's or a thread's emails
-	 * come out in date order rather than in index order.
+	 * sender, subject and size orders fall back to newest-first, so equal values come out in
+	 * date order rather than in index order.
 	 */
 	private static readonly SORT_RULES: Record<SearchSortOption, string[] | undefined> = {
 		relevance: undefined,
@@ -297,6 +297,8 @@ export class SearchService {
 		sender_desc: ['from:desc', 'timestamp:desc'],
 		subject_asc: ['subject:asc', 'timestamp:desc'],
 		subject_desc: ['subject:desc', 'timestamp:desc'],
+		size_desc: ['sizeBytes:desc', 'timestamp:desc'],
+		size_asc: ['sizeBytes:asc', 'timestamp:desc'],
 	};
 
 	/** Maps a SearchScope to the index attributes it covers. */
@@ -598,8 +600,9 @@ export class SearchService {
 				'userEmailLocalPart',
 				'path',
 				'threadId',
+				'sizeBytes',
 			],
-			sortableAttributes: ['timestamp', 'from', 'subject'],
+			sortableAttributes: ['timestamp', 'from', 'subject', 'sizeBytes'],
 		});
 	}
 }
