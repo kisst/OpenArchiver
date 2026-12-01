@@ -64,7 +64,7 @@ describe('search sort options', { skip: !MEILI_HOST && 'MEILI_HOST is not set' }
 		const task = await index.addDocuments(DOCS);
 		await service.waitForTask(task.taskUid);
 		const settings = await index.getSettings();
-		assert.deepEqual(settings.sortableAttributes?.sort(), ['from', 'subject', 'timestamp']);
+		assert.deepEqual(settings.sortableAttributes?.sort(), ['from', 'sizeBytes', 'subject', 'timestamp']);
 	});
 
 	const order = async (option: string) => {
